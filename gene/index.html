@@ -284,6 +284,21 @@ body[data-rare="1"] .rare-empty{display:block}
 }
 .item.rare .item-result{color:var(--rare)}
 .item-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+/* 单项图标 */
+.item-icon{
+  width:34px;height:34px;border-radius:10px;flex:none;
+  background:var(--accent-soft);color:var(--accent);
+  display:inline-flex;align-items:center;justify-content:center;
+  align-self:center;transition:background .2s ease,color .2s ease;
+}
+.item-icon svg{width:18px;height:18px;display:block}
+.item.rare .item-icon{background:var(--rare-soft);color:var(--rare)}
+.item:hover .item-icon{background:var(--accent-soft);color:var(--accent)}
+.item.rare:hover .item-icon{background:var(--rare-soft);color:var(--rare)}
+@media(max-width:600px){
+  .item-icon{width:30px;height:30px;border-radius:9px}
+  .item-icon svg{width:16px;height:16px}
+}
 .item-name{font-family:var(--serif);font-weight:600;font-size:16.5px;letter-spacing:.02em}
 .badge{
   font-size:10.5px;letter-spacing:.08em;padding:3px 9px;border-radius:999px;
@@ -782,6 +797,7 @@ footer{
 
 <div class="lb" id="lb"><img alt=""></div>
 
+<script src="icons.js"></script>
 <script src="data.js"></script>
 <script src="i18n.js"></script>
 <script src="i18n-extra.js"></script>
@@ -857,6 +873,14 @@ function renderGenePage() {
     return String(s == null ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+  }
+  /* 单项图标：内联 SVG（Lucide，跟随主题色） */
+  var ICONS = window.GENE_ICONS || {};
+  function iconSvg(slug) {
+    var inner = ICONS[slug];
+    if (!inner) return '';
+    return '<span class="item-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+      'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg></span>';
   }
   function stars(q) {
     if (!q) return '';
@@ -1107,6 +1131,7 @@ function renderGenePage() {
     if (d.score != null) scoreTxt = (scoreTxt || '') + t('uiScore') + d.score;
     return '<div class="item' + (rare ? ' rare' : '') + '" id="it-' + esc(d.slug) + '">' +
       '<div class="item-head">' +
+        iconSvg(d.slug) +
         '<span class="item-name">' + esc(d.name) + '</span>' +
         (rare ? '<span class="badge">' + esc(t('uiRare')) + '</span>' : '') +
         (d.noSnp ? '<span class="badge soft">' + esc(t('uiPoly')) + '</span>' : (d.snps ? '<span class="badge soft">' + esc(t('uiLoci')) + '</span>' : '')) +
