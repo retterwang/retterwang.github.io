@@ -75,6 +75,11 @@
   --rare:#9A6E1F;
   --rare-soft:rgba(154,110,31,.07);
   --rare-line:rgba(154,110,31,.42);
+  /* 各色原版图标配色 */
+  --ico-1:#AEDEFF;   /* 浅色块 */
+  --ico-2:#0085ff;   /* 深色线（稀有项/重点） */
+  --ico-3:#777;      /* 深色线（普通项） */
+  --ico-bg:#ffffff;  /* 高光留白 */
   --bar:#DDD9D1;
   --bar-me:#4A5D54;
   --shadow:0 1px 3px rgba(25,24,23,.06);
@@ -104,6 +109,10 @@
   --rare:#E0BE72;
   --rare-soft:rgba(224,190,114,.08);
   --rare-line:rgba(224,190,114,.40);
+  --ico-1:#27455F;
+  --ico-2:#6FB3F0;
+  --ico-3:#A6B3BC;
+  --ico-bg:#14160F;
   --bar:#3A3E43;
   --bar-me:#9FBFAB;
   --shadow:0 1px 3px rgba(0,0,0,.25);
@@ -284,20 +293,15 @@ body[data-rare="1"] .rare-empty{display:block}
 }
 .item.rare .item-result{color:var(--rare)}
 .item-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
-/* 单项图标 */
+/* 单项图标：各色原版双色 SVG（42×34 原始比例，无底块） */
 .item-icon{
-  width:34px;height:34px;border-radius:10px;flex:none;
-  background:var(--accent-soft);color:var(--accent);
-  display:inline-flex;align-items:center;justify-content:center;
-  align-self:center;transition:background .2s ease,color .2s ease;
+  flex:none;display:inline-flex;align-items:center;justify-content:center;
+  align-self:center;width:44px;height:36px;
 }
-.item-icon svg{width:18px;height:18px;display:block}
-.item.rare .item-icon{background:var(--rare-soft);color:var(--rare)}
-.item:hover .item-icon{background:var(--accent-soft);color:var(--accent)}
-.item.rare:hover .item-icon{background:var(--rare-soft);color:var(--rare)}
+.item-icon svg{width:42px;height:34px;display:block;overflow:visible}
 @media(max-width:600px){
-  .item-icon{width:30px;height:30px;border-radius:9px}
-  .item-icon svg{width:16px;height:16px}
+  .item-icon{width:38px;height:30px}
+  .item-icon svg{width:36px;height:29px}
 }
 .item-name{font-family:var(--serif);font-weight:600;font-size:16.5px;letter-spacing:.02em}
 .badge{
@@ -881,10 +885,9 @@ function renderGenePage() {
   /* 单项图标：内联 SVG（Lucide，跟随主题色） */
   var ICONS = window.GENE_ICONS || {};
   function iconSvg(slug) {
-    var inner = ICONS[slug];
-    if (!inner) return '';
-    return '<span class="item-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-      'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg></span>';
+    var svg = ICONS[slug];
+    if (!svg) return '';
+    return '<span class="item-icon">' + svg + '</span>';
   }
   function stars(q) {
     if (!q) return '';
