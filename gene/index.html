@@ -843,8 +843,32 @@ function renderGenePage() {
   function tr(txt) {
     if (!txt || LANG === 'zh-CN') return txt;
     var m = window.GENE_TR_LANG;
-    if (m && m[txt]) return m[txt];
-    return txt;
+    if (!m) return txt;
+    var src = txt;
+    txt = String(txt).trim();
+    if (m[txt]) return m[txt];
+    /* 兜底 0：去掉 markdown 星号残留 */
+    var noStar = txt.replace(/\*+/g, '').trim();
+    if (noStar !== txt && m[noStar]) return m[noStar];
+    /* 兜底 1：去掉尾部"（影响程度 +++）"再查 */
+    var mm = txt.match(/^([\s\S]+?)\s*（影响程度\s*[+\-·\s]*）\s*$/);
+    if (mm && m[mm[1]]) return m[mm[1]] + txt.slice(mm[1].length);
+    /* 兜底 2：拆"标题：正文"（中文/英文冒号都支持），两段分别查 */
+    var mi = txt.match(/^([\s\S]{2,90}?)[：:]\s*([\s\S]+)$/);
+    if (mi) {
+      var head = mi[1].replace(/\*+/g, '').trim(), tail = mi[2].replace(/^\*+/, '').trim();
+      var th = m[head], tt = m[tail];
+      if (!th) {
+        var mh = head.match(/^([\s\S]+?)\s*（影响程度\s*[+\-·\s]*）\s*$/);
+        if (mh && m[mh[1]]) th = m[mh[1]] + head.slice(mh[1].length);
+      }
+      if (!tt && tail.length > 2) {
+        var mt = tail.match(/^([\s\S]+?)\s*（影响程度\s*[+\-·\s]*）\s*$/);
+        if (mt && m[mt[1]]) tt = m[mt[1]] + tail.slice(mt[1].length);
+      }
+      if (th || tt) return (th || head) + '：' + (tt || tail);
+    }
+    return src;
   }
 
   /* ---------- 主题 ---------- */
@@ -890,6 +914,12 @@ function renderGenePage() {
     return String(s == null ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+  }
+  /* 单项名称：优先术语表译名（80 项已全量覆盖），回退内容翻译表 */
+  function itemName(d) {
+    var tm = (window.GENE_TERMS || {})[d.slug];
+    if (tm && tm[LANG]) return tm[LANG];
+    return tr(d.name);
   }
   /* 单项图标：内联 SVG（Lucide，跟随主题色） */
   var ICONS = window.GENE_ICONS || {};
@@ -999,7 +1029,9 @@ function renderGenePage() {
     if (LANG === 'zh-CN' || LANG === 'zh-Hant') return html;
     html = html.replace(/<(h[3-4])>([^<]+)<\/\1>/g, function (m, tag, txt) {
       var tv = TITLE_MAP[txt];
-      return '<' + tag + '>' + esc(tv && tv[LANG] ? tv[LANG] : txt) + '</' + tag + '>';
+      if (tv && tv[LANG]) return '<' + tag + '>' + esc(tv[LANG]) + '</' + tag + '>';
+      /* 标题不在专用词典时，回退内容翻译表 */
+      return '<' + tag + '>' + esc(tr(txt)) + '</' + tag + '>';
     });
     /* 段落与列表项：查翻译表 */
     html = html.replace(/<p>([^<]+)<\/p>/g, function (m, txt) {
@@ -1010,7 +1042,19 @@ function renderGenePage() {
       var v = tr(txt.trim());
       return v === txt.trim() ? m : '<li>' + esc(v) + '</li>';
     });
-    return html;
+    /* 裸文本段落（<br> 分隔的旧格式页面，文本直接挂在容器里） */
+    var segs = html.split(/(<[^>]+>)/);
+    var out = [];
+    for (var i = 0; i < segs.length; i++) {
+      var seg = segs[i];
+      if (!seg) continue;
+      if (seg.charAt(0) === '<') { out.push(seg); continue; }
+      var txt = seg.trim();
+      if (!txt || txt.length < 3) { out.push(seg); continue; }
+      var v = tr(txt);
+      out.push(v === txt ? seg : seg.replace(txt, esc(v)));
+    }
+    return out.join('');
   }
   function bodySection(d) {
     if (!d.bodyHtml) return '';
@@ -1117,10 +1161,10 @@ function renderGenePage() {
       }
       if (/^\*每个人都是不同/.test(tr0) || /^\*{0,2}谨记/.test(tr0) || /^\*{0,2}当前检测/.test(tr0)) {
         flush();
-        html += '<p class="fd-note">' + inlineMd(tr0.replace(/^\*+/, '')) + '</p>';
+        html += '<p class="fd-note">' + inlineMd(tr(tr0.replace(/^\*+/, ''))) + '</p>';
         continue;
       }
-      if (/^\*/.test(tr0)) { flush(); html += '<p class="fd-note">' + inlineMd(tr0.replace(/^\*+/, '')) + '</p>'; continue; }
+      if (/^\*/.test(tr0)) { flush(); html += '<p class="fd-note">' + inlineMd(tr(tr0.replace(/^\*+/, ''))) + '</p>'; continue; }
       para.push(tr0);
     }
     flush();
@@ -1148,7 +1192,7 @@ function renderGenePage() {
     return '<div class="item' + (rare ? ' rare' : '') + '" id="it-' + esc(d.slug) + '">' +
       '<div class="item-head">' +
         iconSvg(d.slug) +
-        '<span class="item-name">' + esc(d.name) + '</span>' +
+        '<span class="item-name">' + esc(itemName(d)) + '</span>' +
         (rare ? '<span class="badge">' + esc(t('uiRare')) + '</span>' : '') +
         (d.noSnp ? '<span class="badge soft">' + esc(t('uiPoly')) + '</span>' : (d.snps ? '<span class="badge soft">' + esc(t('uiLoci')) + '</span>' : '')) +
         (d.result ? '<span class="item-result">' + esc(tr(d.result)) + '</span>' : '') +
@@ -1296,7 +1340,7 @@ function renderGenePage() {
       item.classList.add('revealed');   /* 展开时兜底显示，避免长卡片未触发观察器 */
       item.classList.toggle('open');
       tg.querySelector('span').textContent = item.classList.contains('open') ? t('uiCollapse') : t('uiExpand');
-      if (item.classList.contains('open')) animateBars(item);
+      if (item.classList.contains('open')) { animateBars(item); postLocalize(item); }
       return;
     }
     /* 底部折叠按钮：收起并回到卡片位置 */
@@ -1411,6 +1455,22 @@ function renderGenePage() {
     applyRare(savedFilter);
   }
 
+  /* ---------- 兜底本地化：遍历 DOM 文本节点，把所有可译中文替换掉 ---------- */
+  function postLocalize(root) {
+    if (!root || LANG === 'zh-CN' || LANG === 'zh-Hant') return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var nodes = [], n;
+    while ((n = walker.nextNode())) nodes.push(n);
+    for (var i = 0; i < nodes.length; i++) {
+      var node = nodes[i];
+      var raw = node.nodeValue || '';
+      var t = raw.trim();
+      if (!t || !/[\u4e00-\u9fa5]/.test(t)) continue;
+      var v = tr(t);
+      if (v && v !== t) node.nodeValue = raw.replace(t, v);
+    }
+  }
+
   /* ---------- 导航高度自适应（换行后占位不同，滚动偏移随之变化） ---------- */
   function syncNavH() {
     var nav = document.getElementById('catNav');
@@ -1418,6 +1478,9 @@ function renderGenePage() {
     document.documentElement.style.setProperty('--nav-h', nav.offsetHeight + 'px');
   }
   window.addEventListener('resize', syncNavH);
+  /* 首屏兜底本地化（覆盖此前所有渲染路径） */
+  setTimeout(function () { postLocalize(document.body); }, 120);
+  setTimeout(function () { postLocalize(document.body); }, 1200);
   setTimeout(syncNavH, 60);
   setTimeout(syncNavH, 600);
 
