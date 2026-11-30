@@ -531,6 +531,18 @@ html[data-theme="dark"] .raw-body figure img{box-shadow:0 2px 14px rgba(0,0,0,.3
   transition:all .2s ease;
 }
 .collapse-btn:hover{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+/* 图片加载兜底：失败时显示可见占位，避免"看起来丢图" */
+.raw-body figure img,
+.pring img{
+  background:var(--surface);
+  min-height:40px;
+}
+img.img-fail{
+  min-height:120px;border:1px dashed var(--line-strong);
+  background:repeating-linear-gradient(45deg, var(--surface), var(--surface) 8px, var(--bg) 8px, var(--bg) 16px);
+  color:var(--faint);font-size:12px;font-family:var(--sans);
+  object-fit:contain;padding:10px;
+}
 /* Lightbox */
 .lb{
   position:fixed;inset:0;z-index:200;display:none;
@@ -1180,7 +1192,7 @@ function renderGenePage() {
       var s = small ? 60 : sizeOf(pct);
       var ring = small ? 0 : Math.min(pct, 100);
       return '<figure class="pcard" style="--s:' + s + 'px;--p:' + ring.toFixed(2) + '">' +
-        '<span class="pring"><img loading="lazy" src="img/' + esc(p.file) + '" alt="' + esc(aname(p.tag)) + '" data-lb="1"></span>' +
+        '<span class="pring"><img ' + (small ? 'loading="lazy" ' : '') + 'decoding="async" src="img/' + esc(p.file) + '" alt="' + esc(aname(p.tag)) + '" data-lb="1"></span>' +
         '<figcaption><span class="pn">' + esc(aname(p.tag)) + '</span>' +
         (small ? '' : '<span class="pp">' + pct.toFixed(2).replace(/\.?0+$/, '') + '%</span>') +
         '</figcaption></figure>';
@@ -1356,6 +1368,16 @@ function renderGenePage() {
   });
 })();
 }
+/* 图片加载失败兜底（捕获阶段监听，覆盖所有动态图片） */
+document.addEventListener('error', function (e) {
+  var el = e.target;
+  if (el && el.tagName === 'IMG' && !el.classList.contains('img-fail')) {
+    el.classList.add('img-fail');
+    if (!el.alt) el.alt = '⚠ image unavailable';
+    el.removeAttribute('src');
+  }
+}, true);
+
 /* 启动：DOM 就绪后加载译文并渲染 */
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', bootGenePage);
