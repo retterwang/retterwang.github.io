@@ -232,6 +232,36 @@ section{max-width:var(--w);margin:0 auto;padding:clamp(40px,7vh,64px) var(--gutt
 .cat-chip:hover{color:var(--ink);border-color:var(--line-strong)}
 .cat-chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .cat-chip .n{font-size:11.5px;opacity:.7;margin-left:4px;font-variant-numeric:tabular-nums}
+/* 仅显示稀有标签 */
+.rare-filter{
+  flex:none;display:inline-flex;align-items:center;gap:7px;
+  padding:6px 14px 6px 11px;border-radius:999px;
+  border:1px solid var(--rare-line);background:transparent;
+  color:var(--rare);font-family:var(--sans);font-size:12.5px;
+  cursor:pointer;white-space:nowrap;transition:all .2s ease;
+  margin-right:2px;
+}
+.rare-filter:hover{background:var(--rare-soft);border-color:var(--rare)}
+.rare-filter .rdot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--rare);flex:none;transition:all .2s ease;
+}
+.rare-filter .rn{
+  font-size:11px;opacity:.75;font-variant-numeric:tabular-nums;
+}
+.rare-filter[aria-pressed="true"]{
+  background:var(--rare);border-color:var(--rare);color:#fff;
+  box-shadow:0 1px 6px rgba(154,110,31,.28);
+}
+html[data-theme="dark"] .rare-filter[aria-pressed="true"]{color:#17140B}
+.rare-filter[aria-pressed="true"] .rdot{background:#fff;}
+html[data-theme="dark"] .rare-filter[aria-pressed="true"] .rdot{background:#17140B}
+.rare-filter[aria-pressed="true"] .rn{opacity:.85}
+/* 筛选生效时隐藏非稀有卡片 */
+body[data-rare="1"] .item:not(.rare){display:none}
+body[data-rare="1"] .hl-card,
+body[data-rare="1"] #highlights{display:none}
+body[data-rare="1"] .rare-empty{display:block}
 
 /* ---------- 单项卡片 ---------- */
 .item{
@@ -699,7 +729,7 @@ footer{
 </section>
 
 <!-- 分类导航 -->
-<nav class="cat-nav" id="catNav"><div class="cat-nav-inner" id="catNavInner"></div></nav>
+<nav class="cat-nav" id="catNav"><div class="cat-nav-inner" id="catNavInner"><button type="button" class="rare-filter" id="rareFilter" aria-pressed="false" title=""><span class="rdot"></span><span class="rlabel"></span><span class="rn" id="rareCount"></span></button></div></nav>
 
 <!-- 各分类单项 -->
 <div id="catSections"></div>
@@ -845,7 +875,7 @@ function renderGenePage() {
     navHtml += '<a class="cat-chip" href="#cat-' + c.id + '" data-cat="cat-' + c.id + '">' + esc(t(CAT_NAME[c.id])) + '<span class="n">' + c.items.length + '</span></a>';
   });
   navHtml += '<a class="cat-chip" href="#ancestry" data-cat="ancestry">' + esc(t('catAnc')) + '<span class="n">' + 3 + '</span></a>';
-  document.getElementById('catNavInner').innerHTML = navHtml;
+  document.getElementById('catNavInner').insertAdjacentHTML('beforeend', navHtml);
 
   /* ---------- 卡片渲染 ---------- */
   /* 检查数据：结果、分数、人群分布 */
@@ -1269,6 +1299,47 @@ function renderGenePage() {
     });
   }, { threshold: 0, rootMargin: '0px 0px -40px 0px' });
   document.querySelectorAll('.item,.hl-card,.anc-card,.anc-portrait,.method-box').forEach(function (el) { io.observe(el); });
+
+  /* ---------- 仅显示稀有标签 ---------- */
+  var FILTER_KEY = 'rw.gene.rare';
+  var rareBtn = document.getElementById('rareFilter');
+  var rareCountEl = document.getElementById('rareCount');
+  if (rareBtn) {
+    rareBtn.querySelector('.rlabel').textContent = t('uiRareOnly');
+    rareBtn.title = t('uiRareOnly');
+    rareCountEl.textContent = rareCount;
+    function applyRare(on) {
+      document.body.setAttribute('data-rare', on ? '1' : '0');
+      rareBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      /* 分类区块 / 导航 chip：无稀有项则隐藏 */
+      document.querySelectorAll('section[id^="cat-"], #ancestry').forEach(function (sec) {
+        var hasRare = !!sec.querySelector('.item.rare');
+        sec.style.display = (on && !hasRare) ? 'none' : '';
+        sec.classList.toggle('rare-hidden', on && !hasRare);
+        var chip = document.querySelector('.cat-chip[data-cat="' + sec.id + '"]');
+        if (chip) {
+          chip.style.display = (on && !hasRare) ? 'none' : '';
+          var nb = chip.querySelector('.n');
+          /* 仅性状分类（cat-*）的数字随筛选切换；祖源固定 3 */
+          if (nb && sec.id.indexOf('cat-') === 0) {
+            var totalN = sec.querySelectorAll('.item').length;
+            var rareN = sec.querySelectorAll('.item.rare').length;
+            nb.textContent = on ? rareN : totalN;
+          }
+        }
+      });
+      /* 顶部要点速览在筛选时隐藏（已由 CSS 处理） */
+      try { localStorage.setItem(FILTER_KEY, on ? '1' : '0'); } catch (e) {}
+    }
+    rareBtn.addEventListener('click', function () {
+      var on = document.body.getAttribute('data-rare') !== '1';
+      applyRare(on);
+      if (on) window.scrollTo({ top: document.getElementById('catNav').offsetTop - 70, behavior: 'smooth' });
+    });
+    var savedFilter = false;
+    try { savedFilter = localStorage.getItem(FILTER_KEY) === '1'; } catch (e) {}
+    applyRare(savedFilter);
+  }
 
   /* ---------- 导航高亮 ---------- */
   var chips = Array.prototype.slice.call(document.querySelectorAll('.cat-chip'));
