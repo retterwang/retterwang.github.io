@@ -433,8 +433,86 @@ html[data-theme="dark"] .raw-body img{box-shadow:0 2px 14px rgba(0,0,0,.35)}
 .toggle{margin-top:12px;user-select:none;cursor:pointer;font-size:12.5px;color:var(--accent);display:inline-flex;align-items:center;gap:5px}
 .toggle svg{width:12px;height:12px;transition:transform .25s ease}
 .item.open .toggle svg{transform:rotate(180deg)}
-.item-detail{display:none;margin-top:14px;border-top:1px dashed var(--line);padding-top:16px}
-.item.open .item-detail{display:block}
+.item-detail{display:none}   /* 仅作详情模板，永不在页面内展开 */
+
+/* ---------- 详情浮窗 ---------- */
+.detail-modal{
+  position:fixed;inset:0;z-index:120;display:none;
+  padding:clamp(12px,3vh,40px);
+}
+.detail-modal.open{display:flex;align-items:center;justify-content:center}
+.dm-backdrop{
+  position:absolute;inset:0;background:rgba(16,18,20,.62);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  opacity:0;transition:opacity .22s ease;
+}
+.detail-modal.open .dm-backdrop{opacity:1}
+.dm-panel{
+  position:relative;display:flex;flex-direction:column;
+  width:min(940px,100%);max-height:calc(100vh - clamp(24px,6vh,80px));
+  background:var(--bg);border:1px solid var(--line);
+  border-radius:16px;overflow:hidden;
+  box-shadow:0 24px 80px rgba(0,0,0,.38), 0 2px 8px rgba(0,0,0,.16);
+  transform:translateY(10px) scale(.99);opacity:0;
+  transition:transform .26s cubic-bezier(.2,.8,.3,1), opacity .2s ease;
+}
+.detail-modal.open .dm-panel{transform:none;opacity:1}
+.dm-head{
+  flex:none;display:flex;align-items:center;gap:14px;
+  padding:16px 20px;border-bottom:1px solid var(--line);
+  background:var(--surface);
+}
+.dm-head .item-icon{width:44px;height:36px}
+.dm-title{min-width:0;flex:1}
+.dm-name{
+  font-family:var(--serif);font-weight:600;font-size:19px;letter-spacing:.02em;
+  line-height:1.35;margin:0;
+}
+.dm-result{
+  display:block;margin-top:2px;font-size:13px;font-weight:500;
+  color:var(--accent);
+}
+.item.rare .dm-result,.detail-modal.rare .dm-result{color:var(--rare)}
+.dm-x{
+  flex:none;width:34px;height:34px;border-radius:50%;
+  border:1px solid var(--line-strong);background:transparent;color:var(--muted);
+  font-size:18px;line-height:1;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;
+  transition:all .18s ease;
+}
+.dm-x:hover{color:var(--ink);border-color:var(--ink);background:var(--hover)}
+.dm-body{
+  flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:20px clamp(16px,3vw,28px) 24px;
+  overscroll-behavior:contain;
+}
+.dm-body .dt-label:first-child{margin-top:0}
+.dm-body .raw-body,.dm-body .full-doc,.dm-body .adv-card{max-width:none}
+.dm-foot{
+  flex:none;display:flex;align-items:center;justify-content:center;gap:12px;
+  padding:12px clamp(16px,3vw,28px);
+  border-top:1px solid var(--line);background:var(--surface);
+}
+.dm-close{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:10px 28px;border-radius:999px;
+  border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);
+  font-family:var(--sans);font-size:13.5px;cursor:pointer;
+  transition:all .18s ease;
+}
+.dm-close:hover{filter:brightness(1.06)}
+.dm-close svg{width:13px;height:13px}
+.dm-foot .dm-hint{font-size:11.5px;color:var(--faint)}
+body.dm-locked{overflow:hidden}
+@media(max-width:600px){
+  .detail-modal{padding:0}
+  .dm-panel{width:100%;max-height:100%;height:100%;border-radius:0;border:none}
+  .dm-head{padding:14px 16px;gap:10px}
+  .dm-name{font-size:17px}
+  .dm-body{padding:16px 16px 20px}
+  .dm-foot{padding:10px 16px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  .dm-close{width:100%;justify-content:center;padding:12px 20px}
+}
 .dt-label{font-size:12px;letter-spacing:.16em;color:var(--faint);margin:16px 0 8px}
 .dt-label:first-child{margin-top:0}
 /* SNP 表 */
@@ -811,6 +889,24 @@ footer{
     </div>
   </div>
 </footer>
+
+<div class="detail-modal" id="detailModal" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="dm-backdrop" data-dm-close="1"></div>
+  <div class="dm-panel">
+    <header class="dm-head">
+      <span class="dm-ic-slot"></span>
+      <div class="dm-title"><h2 class="dm-name"></h2><span class="dm-result"></span></div>
+      <button type="button" class="dm-x" data-dm-close="1" aria-label="Close">✕</button>
+    </header>
+    <div class="dm-body" id="dmBody"></div>
+    <footer class="dm-foot">
+      <button type="button" class="dm-close" data-dm-close="1">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>
+        <span class="dm-close-txt"></span>
+      </button>
+    </footer>
+  </div>
+</div>
 
 <div class="lb" id="lb"><img alt=""></div>
 
@@ -1203,11 +1299,7 @@ function renderGenePage() {
       '</div>' : '') +
       (meta.length ? '<div class="item-meta">' + meta.join('') + '</div>' : '') +
       '<div class="toggle"><span>' + esc(t('uiExpand')) + '</span> <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></div>' +
-      '<div class="item-detail">' + bodySection(d) + distRows(d) + snpTable(d) + tendList(d) + adviceList(d) + lifeBlock(d) + fullBlock(d) +
-        '<div class="collapse-bar"><button type="button" class="collapse-btn" data-collapse="1">' +
-          '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="width:12px;height:12px"><path d="M2.5 7.5 6 4l3.5 3.5"/></svg>' +
-          '<span>' + esc(t('uiCollapse')) + '</span></button></div>' +
-      '</div>' +
+      '<div class="item-detail">' + bodySection(d) + distRows(d) + snpTable(d) + tendList(d) + adviceList(d) + lifeBlock(d) + fullBlock(d) + '</div>' +
     '</div>';
   }
 
@@ -1336,21 +1428,7 @@ function renderGenePage() {
     }
     var tg = e.target.closest('.toggle');
     if (tg) {
-      var item = tg.closest('.item');
-      item.classList.add('revealed');   /* 展开时兜底显示，避免长卡片未触发观察器 */
-      item.classList.toggle('open');
-      tg.querySelector('span').textContent = item.classList.contains('open') ? t('uiCollapse') : t('uiExpand');
-      if (item.classList.contains('open')) { animateBars(item); postLocalize(item); }
-      return;
-    }
-    /* 底部折叠按钮：收起并回到卡片位置 */
-    var cb = e.target.closest('[data-collapse]');
-    if (cb) {
-      var it2 = cb.closest('.item');
-      it2.classList.remove('open');
-      var tg2 = it2.querySelector('.toggle span');
-      if (tg2) tg2.textContent = t('uiExpand');
-      it2.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      openDetailModal(tg.closest('.item'));
       return;
     }
     var z = e.target.closest('img[data-lb]');
@@ -1455,6 +1533,58 @@ function renderGenePage() {
     applyRare(savedFilter);
   }
 
+  /* ---------- 详情浮窗 ---------- */
+  var dmEl = null, dmLastFocus = null;
+  function openDetailModal(item) {
+    if (!item) return;
+    dmEl = document.getElementById('detailModal');
+    if (!dmEl) return;
+    var tmpl = item.querySelector('.item-detail');
+    if (!tmpl) return;
+
+    /* 头部：图标 / 名称 / 结果 */
+    dmEl.querySelector('.dm-ic-slot').innerHTML = '<span class="item-icon">' + (ICONS[item.id.replace('it-', '')] || '') + '</span>';
+    dmEl.querySelector('.dm-name').textContent = (item.querySelector('.item-name') || {}).textContent || '';
+    dmEl.querySelector('.dm-result').textContent = (item.querySelector('.item-result') || {}).textContent || '';
+    dmEl.classList.toggle('rare', item.classList.contains('rare'));
+
+    /* 正文：复制详情模板（去掉旧的收起条） */
+    var html = tmpl.innerHTML.replace(/<div class="collapse-bar">[\s\S]*?<\/div>\s*<\/div>\s*$/, '');
+    var body = dmEl.querySelector('#dmBody');
+    body.innerHTML = html;
+    body.scrollTop = 0;
+
+    /* 关闭按钮文案 */
+    var txt = dmEl.querySelector('.dm-close-txt');
+    if (txt) txt.textContent = t('uiClose');
+
+    dmLastFocus = document.activeElement;
+    dmEl.classList.add('open');
+    dmEl.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('dm-locked');
+    /* 浮窗内：点阵动画 + 兜底本地化 + 图片兜底 */
+    setTimeout(function () {
+      animateBars(body);
+      postLocalize(body);
+      body.querySelectorAll('img').forEach(function (im) {
+        if (!im.complete || !im.naturalWidth) {
+          im.addEventListener('error', function () { im.classList.add('img-fail'); });
+        }
+      });
+    }, 40);
+    var cx = dmEl.querySelector('.dm-x');
+    if (cx) cx.focus();
+  }
+  function closeDetailModal() {
+    dmEl = dmEl || document.getElementById('detailModal');
+    if (!dmEl || !dmEl.classList.contains('open')) return;
+    dmEl.classList.remove('open');
+    dmEl.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('dm-locked');
+    setTimeout(function () { var b = dmEl.querySelector('#dmBody'); if (b) b.innerHTML = ''; }, 260);
+    if (dmLastFocus && dmLastFocus.focus) dmLastFocus.focus();
+  }
+
   /* ---------- 兜底本地化：遍历 DOM 文本节点，把所有可译中文替换掉 ---------- */
   function postLocalize(root) {
     if (!root || LANG === 'zh-CN' || LANG === 'zh-Hant') return;
@@ -1483,6 +1613,14 @@ function renderGenePage() {
   setTimeout(function () { postLocalize(document.body); }, 1200);
   setTimeout(syncNavH, 60);
   setTimeout(syncNavH, 600);
+
+  /* 浮窗关闭：底部按钮 / 右上角 / 背景 / ESC */
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-dm-close]')) { closeDetailModal(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDetailModal();
+  });
 
   /* ---------- 导航高亮 ---------- */
   var chips = Array.prototype.slice.call(document.querySelectorAll('.cat-chip'));
