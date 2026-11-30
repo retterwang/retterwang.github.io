@@ -610,10 +610,13 @@ img.img-fail{
 .pring{
   width:var(--s);height:var(--s);border-radius:50%;
   padding:5px;
-  background:conic-gradient(var(--accent) calc(var(--p) * 1%), var(--line-strong) 0);
+  background:var(--line-strong);   /* 兜底：不支持 conic-gradient 时显示纯色环 */
   display:block;
   transition:transform .25s ease;
   box-shadow:0 2px 10px rgba(25,24,23,.06);
+}
+@supports (background: conic-gradient(red 1%, blue 0)) {
+  .pring{background:conic-gradient(var(--accent) calc(var(--p) * 1%), var(--line-strong) 0)}
 }
 html[data-theme="dark"] .pring{box-shadow:0 2px 12px rgba(0,0,0,.32)}
 .pcard:hover .pring{transform:scale(1.03)}
@@ -694,10 +697,11 @@ footer{
   .bar-title{display:none}
   .raw-body figure img{border-radius:8px}
   .people-flow{gap:16px 14px}
-  .pcard{width:min(var(--s),27vw)}
-  .pring{width:min(var(--s),27vw);height:min(var(--s),27vw)}
-  .people-small .pcard{width:min(var(--s),20vw)}
-  .people-small .pring{width:min(var(--s),20vw);height:min(var(--s),20vw)}
+  /* 移动端尺寸由 JS 以内联 px 写入 --s（不依赖 min()/clamp()，兼容旧 WebView） */
+  .pcard{width:var(--s);max-width:30vw}
+  .pring{width:var(--s);height:var(--s);max-width:30vw;max-height:30vw}
+  .people-small .pcard{width:var(--s);max-width:22vw}
+  .people-small .pring{width:var(--s);height:var(--s);max-width:22vw;max-height:22vw}
 }
 </style>
 </head>
@@ -1218,6 +1222,14 @@ function renderGenePage() {
     function card(p, small) {
       var pct = parseFloat(p.pct) || 0;
       var s = small ? 60 : sizeOf(pct);
+      /* 移动端限制在视口 26%/20% 以内，用像素写死避免 CSS min() 兼容问题 */
+      var vw = window.innerWidth || 390;
+      var mob = vw <= 600;
+      if (mob) {
+        var cap = Math.round(vw * (small ? 0.19 : 0.25));
+        if (s > cap) s = cap;
+        if (s < 52) s = 52;
+      }
       var ring = small ? 0 : Math.min(pct, 100);
       return '<figure class="pcard" style="--s:' + s + 'px;--p:' + ring.toFixed(2) + '">' +
         '<span class="pring"><img ' + (small ? 'loading="lazy" ' : '') + 'decoding="async" src="img/' + esc(p.file) + '" alt="' + esc(aname(p.tag)) + '" data-lb="1"></span>' +
@@ -1369,7 +1381,8 @@ function renderGenePage() {
         }
       });
       /* 顶部要点速览在筛选时隐藏（已由 CSS 处理） */
-      try { localStorage.setItem(FILTER_KEY, on ? '1' : '0'); } catch (e) {}
+      /* 不持久化：每次打开默认全量显示，避免"祖源区块不见了"的困惑 */
+      try { sessionStorage.setItem(FILTER_KEY, on ? '1' : '0'); } catch (e) {}
     }
     rareBtn.addEventListener('click', function () {
       var on = document.body.getAttribute('data-rare') !== '1';
@@ -1377,7 +1390,10 @@ function renderGenePage() {
       if (on) window.scrollTo({ top: document.getElementById('catNav').offsetTop - 70, behavior: 'smooth' });
     });
     var savedFilter = false;
-    try { savedFilter = localStorage.getItem(FILTER_KEY) === '1'; } catch (e) {}
+    try {
+      savedFilter = sessionStorage.getItem(FILTER_KEY) === '1';
+      localStorage.removeItem(FILTER_KEY);   /* 清理旧版本残留的持久化标记 */
+    } catch (e) {}
     applyRare(savedFilter);
   }
 
