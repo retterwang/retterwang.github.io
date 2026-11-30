@@ -29,7 +29,7 @@ window.GENE_I18N = {
   m4t: "隐私与内容语言", m4p: "本页为个人检测数据的存档与展示，已标注 noindex，不在搜索引擎收录。单项解读的正文与结果标签为中文原文。",
   footCopy: "© 2026 王文昊 · 全基因组检测报告",
   footHome: "返回主页", footBlog: "博客",
-  uiRare: "稀有 <20%", uiPoly: "多基因分数", uiLoci: "位点型", uiExpand: "展开详情", uiCollapse: "收起",
+  uiRare: "稀有 <20%", uiPoly: "多基因分数", uiLoci: "位点型", uiExpand: "查看详情", uiCollapse: "收起",
   uiSameTag: "% 的人与你同标签", uiAbove: "高于 % 用户", uiScore: " · 分数 ", uiPred: "基因预测置信 ",
   uiLociN: " 个位点", uiHeredity: "遗传占比 ", uiRating: "研究评分",
   uiDist: "人群分布", uiSnp: "SNP 位点", uiAdvice: "行动建议", uiFull: "完整解读", uiBody: "图文解读"
@@ -63,7 +63,7 @@ window.GENE_I18N = {
   m4t: "隱私與內容語言", m4p: "本頁為個人檢測資料的存檔與展示，已標註 noindex，不在搜尋引擎收錄。單項解讀的正文與結果標籤為中文原文。",
   footCopy: "© 2026 王文昊 · 全基因組檢測報告",
   footHome: "返回主頁", footBlog: "部落格",
-  uiRare: "稀有 <20%", uiPoly: "多基因分數", uiLoci: "位點型", uiExpand: "展開詳情", uiCollapse: "收起",
+  uiRare: "稀有 <20%", uiPoly: "多基因分數", uiLoci: "位點型", uiExpand: "查看詳情", uiCollapse: "收起",
   uiSameTag: "% 的人與你同標籤", uiAbove: "高於 % 使用者", uiScore: " · 分數 ", uiPred: "基因預測置信 ",
   uiLociN: " 個位點", uiHeredity: "遺傳佔比 ", uiRating: "研究評分",
   uiDist: "人群分佈", uiSnp: "SNP 位點", uiAdvice: "行動建議", uiFull: "完整解讀", uiBody: "圖文解讀"
@@ -97,7 +97,7 @@ window.GENE_I18N = {
   m4t: "Privacy & content language", m4p: "This page is a personal archive of the test data, marked noindex and excluded from search engines. Trait-level readings and result labels remain in the original Chinese.",
   footCopy: "© 2026 Wang Wenhao · Whole-genome test report",
   footHome: "Home", footBlog: "Blog",
-  uiRare: "Rare <20%", uiPoly: "Polygenic", uiLoci: "SNP-based", uiExpand: "Show details", uiCollapse: "Collapse",
+  uiRare: "Rare <20%", uiPoly: "Polygenic", uiLoci: "SNP-based", uiExpand: "View details", uiCollapse: "Collapse",
   uiSameTag: "% share your label", uiAbove: "higher than % of users", uiScore: " · score ", uiPred: "Prediction confidence ",
   uiLociN: " loci", uiHeredity: "Heritability ", uiRating: "Study rating",
   uiDist: "Population distribution", uiSnp: "SNP loci", uiAdvice: "Recommendations", uiFull: "Full interpretation", uiBody: "Reading"
@@ -131,7 +131,7 @@ window.GENE_I18N = {
   m4t: "プライバシーとコンテンツの言語", m4p: "本ページは個人の検査データのアーカイブと展示であり、noindex 指定で検索エンジンに収録されません。各項目の本文と結果ラベルは中国語原文のままです。",
   footCopy: "© 2026 王文昊 · 全ゲノム検査レポート",
   footHome: "ホーム", footBlog: "ブログ",
-  uiRare: "レア <20%", uiPoly: "多遺伝子スコア", uiLoci: "SNP 型", uiExpand: "詳細を開く", uiCollapse: "閉じる",
+  uiRare: "レア <20%", uiPoly: "多遺伝子スコア", uiLoci: "SNP 型", uiExpand: "詳細を見る", uiCollapse: "閉じる",
   uiSameTag: "% の人が同じラベル", uiAbove: "ユーザーの % より高い", uiScore: " · スコア ", uiPred: "予測信頼度 ",
   uiLociN: " 遺伝子座", uiHeredity: "遺伝率 ", uiRating: "研究評価",
   uiDist: "集団分布", uiSnp: "SNP 遺伝子座", uiAdvice: "推奨アクション", uiFull: "完全な解釈", uiBody: "図解"

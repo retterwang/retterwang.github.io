@@ -430,9 +430,17 @@ html[data-theme="dark"] .raw-body img{box-shadow:0 2px 14px rgba(0,0,0,.35)}
 .dist-row .dv{flex:none;width:3.4em;text-align:right;color:var(--faint);font-variant-numeric:tabular-nums}
 .dist-row.me .dv{color:var(--accent);font-weight:500}
 /* 展开区 */
-.toggle{margin-top:12px;user-select:none;cursor:pointer;font-size:12.5px;color:var(--accent);display:inline-flex;align-items:center;gap:5px}
-.toggle svg{width:12px;height:12px;transition:transform .25s ease}
-.item.open .toggle svg{transform:rotate(180deg)}
+.toggle{
+  margin-top:14px;user-select:none;cursor:pointer;
+  font-size:12.5px;line-height:1;font-family:var(--sans);
+  color:var(--accent);background:var(--accent-soft);
+  border:1px solid rgba(27,111,168,.22);border-radius:8px;
+  padding:8px 16px;display:inline-flex;align-items:center;justify-content:center;
+  transition:background .18s ease,color .18s ease,border-color .18s ease;
+}
+.toggle:hover{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.item.rare .toggle{color:var(--rare);background:var(--rare-soft);border-color:var(--rare-line)}
+.item.rare .toggle:hover{background:var(--rare);color:var(--rare-ink);border-color:var(--rare)}
 .item-detail{display:none}   /* 仅作详情模板，永不在页面内展开 */
 
 /* ---------- 详情浮窗 ---------- */
@@ -473,14 +481,6 @@ html[data-theme="dark"] .raw-body img{box-shadow:0 2px 14px rgba(0,0,0,.35)}
   color:var(--accent);
 }
 .item.rare .dm-result,.detail-modal.rare .dm-result{color:var(--rare)}
-.dm-x{
-  flex:none;width:34px;height:34px;border-radius:50%;
-  border:1px solid var(--line-strong);background:transparent;color:var(--muted);
-  font-size:18px;line-height:1;cursor:pointer;
-  display:inline-flex;align-items:center;justify-content:center;
-  transition:all .18s ease;
-}
-.dm-x:hover{color:var(--ink);border-color:var(--ink);background:var(--hover)}
 .dm-body{
   flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;
   padding:20px clamp(16px,3vw,28px) 24px;
@@ -489,19 +489,23 @@ html[data-theme="dark"] .raw-body img{box-shadow:0 2px 14px rgba(0,0,0,.35)}
 .dm-body .dt-label:first-child{margin-top:0}
 .dm-body .raw-body,.dm-body .full-doc,.dm-body .adv-card{max-width:none}
 .dm-foot{
-  flex:none;display:flex;align-items:center;justify-content:center;gap:12px;
-  padding:12px clamp(16px,3vw,28px);
-  border-top:1px solid var(--line);background:var(--surface);
+  flex:none;display:flex;align-items:center;justify-content:center;
+  padding:14px clamp(16px,3vw,28px) 16px;
+  border-top:1px solid var(--line);
+  background:var(--bg);          /* 与内容区一致，去掉突兀的米灰色带 */
 }
 .dm-close{
-  display:inline-flex;align-items:center;gap:7px;
-  padding:10px 28px;border-radius:999px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:0 34px;height:42px;border-radius:999px;
   border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);
-  font-family:var(--sans);font-size:13.5px;cursor:pointer;
-  transition:all .18s ease;
+  font-family:var(--sans);font-size:13.5px;line-height:1;letter-spacing:.02em;
+  cursor:pointer;transition:filter .18s ease, transform .12s ease;
+  box-shadow:0 1px 6px rgba(27,111,168,.22);
 }
-.dm-close:hover{filter:brightness(1.06)}
-.dm-close svg{width:13px;height:13px}
+.dm-close:hover{filter:brightness(1.07)}
+.dm-close:active{transform:translateY(1px)}
+.dm-close svg{width:13px;height:13px;display:block;flex:none}
+.dm-close .dm-close-txt{display:block;line-height:1;transform:translateY(.3px)}
 .dm-foot .dm-hint{font-size:11.5px;color:var(--faint)}
 body.dm-locked{overflow:hidden}
 @media(max-width:600px){
@@ -511,7 +515,7 @@ body.dm-locked{overflow:hidden}
   .dm-name{font-size:17px}
   .dm-body{padding:16px 16px 20px}
   .dm-foot{padding:10px 16px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
-  .dm-close{width:100%;justify-content:center;padding:12px 20px}
+  .dm-close{width:100%;padding:0 20px;height:46px}
 }
 .dt-label{font-size:12px;letter-spacing:.16em;color:var(--faint);margin:16px 0 8px}
 .dt-label:first-child{margin-top:0}
@@ -896,12 +900,11 @@ footer{
     <header class="dm-head">
       <span class="dm-ic-slot"></span>
       <div class="dm-title"><h2 class="dm-name"></h2><span class="dm-result"></span></div>
-      <button type="button" class="dm-x" data-dm-close="1" aria-label="Close">✕</button>
     </header>
     <div class="dm-body" id="dmBody"></div>
     <footer class="dm-foot">
       <button type="button" class="dm-close" data-dm-close="1">
-        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.7 2.7l6.6 6.6M9.3 2.7l-6.6 6.6"/></svg>
         <span class="dm-close-txt"></span>
       </button>
     </footer>
@@ -1298,7 +1301,7 @@ function renderGenePage() {
         (scoreTxt ? '<span style="white-space:nowrap">' + esc(scoreTxt) + '</span>' : '') +
       '</div>' : '') +
       (meta.length ? '<div class="item-meta">' + meta.join('') + '</div>' : '') +
-      '<div class="toggle"><span>' + esc(t('uiExpand')) + '</span> <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></div>' +
+      '<div class="toggle"><span>' + esc(t('uiExpand')) + '</span></div>' +
       '<div class="item-detail">' + bodySection(d) + distRows(d) + snpTable(d) + tendList(d) + adviceList(d) + lifeBlock(d) + fullBlock(d) + '</div>' +
     '</div>';
   }
