@@ -278,8 +278,23 @@ html[data-theme="dark"] .badge{color:#1A1608}
   margin-top:12px;display:flex;align-items:center;gap:12px;
   font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;
 }
-.pct-bar{flex:1;height:6px;border-radius:3px;background:var(--bar);overflow:hidden;min-width:80px}
-.pct-bar i{display:block;height:100%;border-radius:3px;background:var(--bar-me);width:0;transition:width .7s cubic-bezier(.2,.7,.3,1)}
+/* 同标签人群比例：100 点矩阵（waffle） */
+.pct-dots{
+  flex:none;display:grid;
+  grid-template-columns:repeat(20,4px);grid-auto-rows:4px;
+  gap:2px 2px;align-content:center;
+  padding:1px 0;
+}
+.pct-dots i{
+  width:4px;height:4px;border-radius:50%;
+  background:var(--line-strong);
+  transition:background .35s ease;
+}
+.pct-dots i.on{background:var(--bar-me)}
+.item.rare .pct-dots i.on{background:var(--rare)}
+.pct-dots.legend-off{
+  display:inline-block;font-size:11.5px;color:var(--faint);
+}
 /* 中文原文提示 */
 .cn-note{
   margin:0 0 12px;padding:7px 12px;border-radius:8px;
@@ -607,8 +622,9 @@ footer{
 
 /* ---------- 移动端适配 ---------- */
 @media(max-width:600px){
-  .pctline{flex-wrap:wrap;gap:6px 10px}
-  .pct-bar{min-width:56px;flex-basis:100%;order:3}
+  .pctline{flex-wrap:wrap;gap:7px 10px}
+  .pct-dots{grid-template-columns:repeat(20,3px);grid-auto-rows:3px;gap:1.6px;order:3;flex-basis:100%}
+  .pct-dots i{width:3px;height:3px}
   .pctline>span:first-child{flex:1}
   .item{padding:16px 16px}
   .item-result{margin-left:0;flex-basis:100%;text-align:left;font-size:15.5px}
@@ -1035,6 +1051,8 @@ function renderGenePage() {
     if (d.quality) meta.push('<span style="white-space:nowrap">' + esc(t('uiRating')) + ' ' + stars(d.quality) + '</span>');
     var pctLabel = d.pct != null ? d.pct.toFixed(1) + t('uiSameTag') : '';
     if (d.predPct != null) pctLabel = t('uiPred') + d.predPct + '%';
+    /* 点阵代表"与你同标签的人群比例" */
+    var dotPct = d.pct != null ? d.pct : (d.predPct != null ? d.predPct : null);
     var scoreTxt = '';
     if (d.scorePct != null) {
       scoreTxt = t('uiAbove').indexOf('%') > -1
@@ -1050,7 +1068,7 @@ function renderGenePage() {
         (d.result ? '<span class="item-result">' + esc(tr(d.result)) + '</span>' : '') +
       '</div>' +
       (pctLabel ? '<div class="pctline"><span style="white-space:nowrap">' + esc(pctLabel) + '</span>' +
-        (barPct != null ? '<span class="pct-bar"><i data-w="' + Math.max(Math.min(barPct, 100), 2) + '"></i></span>' : '') +
+        (dotPct != null ? '<span class="pct-dots" data-pct="' + Math.max(Math.min(dotPct, 100), 0).toFixed(2) + '" aria-hidden="true"></span>' : '') +
         (scoreTxt ? '<span style="white-space:nowrap">' + esc(scoreTxt) + '</span>' : '') +
       '</div>' : '') +
       (meta.length ? '<div class="item-meta">' + meta.join('') + '</div>' : '') +
@@ -1216,8 +1234,26 @@ function renderGenePage() {
   });
 
   /* ---------- 动画 ---------- */
+  /* 点阵渲染：100 个圆点，点亮的个数 = 同标签比例（四舍五入） */
+  function renderDots(box) {
+    if (!box || box.dataset.done) return;
+    box.dataset.done = '1';
+    var pct = parseFloat(box.dataset.pct) || 0;
+    var n = Math.max(0, Math.min(100, Math.round(pct)));
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < 100; i++) {
+      var d = document.createElement('i');
+      if (i < n) {
+        d.className = 'on';
+        d.style.transitionDelay = (i * 7) + 'ms';
+      }
+      frag.appendChild(d);
+    }
+    box.appendChild(frag);
+  }
   function animateBars(scope) {
-    (scope || document).querySelectorAll('.pct-bar i,.dist-row i,.cbar i').forEach(function (el) {
+    (scope || document).querySelectorAll('.pct-dots').forEach(renderDots);
+    (scope || document).querySelectorAll('.dist-row i,.cbar i').forEach(function (el) {
       if (el.dataset.done) return;
       el.dataset.done = '1';
       requestAnimationFrame(function () { el.style.width = el.dataset.w + '%'; });
