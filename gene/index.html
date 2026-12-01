@@ -300,11 +300,10 @@ body[data-rare="1"] .rare-empty{display:block}
   .item-grid .item-head{gap:8px 10px}
   .item-grid .item-icon{width:38px;height:31px}
   .item-grid .item-icon svg{width:36px;height:29px}
-  /* 窄卡片里"结果"独占一行、与名称左对齐，形成稳定的左侧阅读轴 */
+  /* 窄卡片里"结果"独占一行，与卡片左边缘对齐（上方有图标，不能再缩进） */
   .item-grid .item-result{
     flex:1 0 100%;margin-left:0;margin-top:2px;
-    padding-left:48px;text-align:left;
-    font-size:15.5px;line-height:1.45;
+    text-align:left;font-size:15.5px;line-height:1.45;
   }
   .item-grid .item-meta{margin-top:14px}
   .item-grid .toggle{margin-top:auto;align-self:flex-start}
@@ -359,32 +358,23 @@ html[data-theme="dark"] .badge{background:linear-gradient(135deg,#FFD645,#E8B400
 }
 .pct-text{color:var(--ink);font-size:13px;font-weight:400}
 .pct-note{margin-left:auto;color:var(--faint);font-size:12px;white-space:nowrap}
-/* 同标签人群比例：一行小人（25 个 = 每个 4%），点亮的头数 = 同标签比例 */
-.ppl-slot{margin-top:9px}
-.ppl{display:block;width:100%;height:auto}
-.ppl .u{
-  color:var(--line-strong);
-  transform-box:fill-box;transform-origin:50% 100%;
+/* 同标签人群比例：100 点矩阵，两行 × 50 点（每点 1%） */
+.pct-dots{
+  display:grid;
+  grid-template-columns:repeat(50,1fr);
+  grid-template-rows:repeat(2,auto);
+  grid-auto-flow:column;        /* 列优先：先竖着填满一列，再往右 */
+  gap:3.5px 2px;                /* 行距 > 列距，两行才分得开 */
+  width:100%;max-width:336px;
+  margin-top:11px;
 }
-.ppl .u.on{color:var(--bar-me)}
-.item.rare .ppl .u.on{color:var(--rare)}
-@media (prefers-reduced-motion: no-preference){
-  .ppl.anim .u{
-    opacity:0;
-    transition:opacity .34s ease;
-    transition-delay:calc(var(--i) * 16ms);
-  }
-  .ppl.anim.ready .u{opacity:1}
-  /* 只有"和我同标签"的小人轻轻起伏，避免整页都在动 */
-  .ppl.anim.ready .u.on{
-    animation:ppBob 2.9s ease-in-out infinite;
-    animation-delay:calc(var(--i) * -0.21s);
-  }
+.pct-dots i{
+  width:100%;aspect-ratio:1;border-radius:50%;
+  background:var(--line-strong);
+  transition:background .35s ease;
 }
-@keyframes ppBob{
-  0%,100%{transform:translateY(0) rotate(0deg)}
-  50%{transform:translateY(-2px) rotate(-3deg)}
-}
+.pct-dots i.on{background:var(--bar-me)}
+.item.rare .pct-dots i.on{background:var(--rare)}
 /* 中文原文提示 */
 .cn-note{
   margin:0 0 12px;padding:7px 12px;border-radius:8px;
@@ -810,7 +800,7 @@ footer{
   .pct-note{margin-left:0;flex:1 0 100%}
   .pctline>span:first-child{flex:1}
   .item{padding:16px 16px}
-  .item-result{margin-left:0;flex-basis:100%;text-align:left;font-size:15.5px;padding-left:48px}
+  .item-result{margin-left:0;flex-basis:100%;text-align:left;font-size:15.5px}
   .dist-row .dl{width:7.2em}
   .hero-stats{gap:18px 28px}
   .anc-portrait,.anc-card,.method-box{padding:16px 16px}
@@ -826,19 +816,6 @@ footer{
 </style>
 </head>
 <body>
-
-<!-- 小人图形定义：身体描边 + 极淡底色，头部实色。
-     三处颜色都用 currentColor，所以给 <use> 设一个 color 就能整体换色 -->
-<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none">
-  <defs>
-    <g id="ppl">
-      <path d="M9 8 L17.38 25.5 A8.5 3 0 1 1 0.62 25.5 Z"
-            fill="currentColor" fill-opacity=".16"
-            stroke="currentColor" stroke-opacity=".58" stroke-width=".9" stroke-linejoin="round"/>
-      <circle cx="9" cy="8" r="6.3" fill="currentColor"/>
-    </g>
-  </defs>
-</svg>
 
 <!-- 顶栏 -->
 <header class="bar">
@@ -1309,8 +1286,10 @@ function renderGenePage() {
     var rare = d.pct && d.pct < 20;
     var barPct = d.scorePct != null ? d.scorePct : (d.pct != null ? 100 - d.pct : null);
     var meta = [];
-    if (d.loci) meta.push('<b>' + d.loci + '</b>' + esc(t('uiLociN')));
-    if (d.heredity != null) meta.push(esc(t('uiHeredity')) + '<b>' + d.heredity + '%</b>');
+    /* 每项必须包一层 span：.item-meta 是 flex 容器，
+       裸文本会变成独立的匿名 flex item，被 gap:20px 撑开（"131    个位点" 的成因） */
+    if (d.loci) meta.push('<span><b>' + d.loci + '</b>' + esc(t('uiLociN')) + '</span>');
+    if (d.heredity != null) meta.push('<span>' + esc(t('uiHeredity')) + '<b>' + d.heredity + '%</b></span>');
     if (d.quality) meta.push('<span style="white-space:nowrap">' + esc(t('uiRating')) + ' ' + stars(d.quality) + '</span>');
     var pctLabel = d.pct != null ? d.pct.toFixed(1) + t('uiSameTag') : '';
     if (d.predPct != null) pctLabel = t('uiPred') + d.predPct + '%';
@@ -1335,7 +1314,7 @@ function renderGenePage() {
           '<span class="pct-text">' + esc(pctLabel) + '</span>' +
           (scoreTxt ? '<span class="pct-note">' + esc(scoreTxt) + '</span>' : '') +
         '</div>' +
-        (dotPct != null ? '<div class="ppl-slot" data-pct="' + Math.max(Math.min(dotPct, 100), 0).toFixed(2) + '" aria-hidden="true"></div>' : '') +
+        (dotPct != null ? '<div class="pct-dots" data-pct="' + Math.max(Math.min(dotPct, 100), 0).toFixed(2) + '" aria-hidden="true"></div>' : '') +
       '</div>' : '') +
       (meta.length ? '<div class="item-meta">' + meta.join('') + '</div>' : '') +
       '<div class="toggle"><span>' + esc(t('uiExpand')) + '</span></div>' +
@@ -1490,28 +1469,26 @@ function renderGenePage() {
   });
 
   /* ---------- 动画 ---------- */
-  /* 小人渲染：20 个位置（每个 5%），点亮"头"的个数 = 同标签比例 */
-  var PPL_N = 20, PPL_STEP = 23, PPL_W = PPL_N * PPL_STEP - 5;
-  function renderPeople(box) {
+  /* 点阵渲染：两行 × 50 点，点亮个数 = 同标签比例（每点 1%） */
+  var DOT_TOTAL = 100;
+  function renderDots(box) {
     if (!box || box.dataset.done) return;
     box.dataset.done = '1';
     var pct = Math.max(0, Math.min(100, parseFloat(box.dataset.pct) || 0));
-    var n = Math.round(pct / 100 * PPL_N);
-    var html = '<svg class="ppl anim" viewBox="0 -4 ' + PPL_W + ' 38" preserveAspectRatio="xMinYMid meet" aria-hidden="true">';
-    for (var i = 0; i < PPL_N; i++) {
-      html += '<use href="#ppl" class="u' + (i < n ? ' on' : '') +
-        '" x="' + (i * PPL_STEP) + '" y="0" style="--i:' + i + '"></use>';
+    var n = Math.round(pct);
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < DOT_TOTAL; i++) {
+      var d = document.createElement('i');
+      if (i < n) {
+        d.className = 'on';
+        d.style.transitionDelay = (i * 6) + 'ms';
+      }
+      frag.appendChild(d);
     }
-    box.innerHTML = html + '</svg>';
-    var svg = box.firstElementChild;
-    if (!svg) return;
-    /* 两帧后再亮起，保证 transition 生效 */
-    requestAnimationFrame(function () {
-      requestAnimationFrame(function () { svg.classList.add('ready'); });
-    });
+    box.appendChild(frag);
   }
   function animateBars(scope) {
-    (scope || document).querySelectorAll('.ppl-slot').forEach(renderPeople);
+    (scope || document).querySelectorAll('.pct-dots').forEach(renderDots);
     (scope || document).querySelectorAll('.dist-row i,.cbar i').forEach(function (el) {
       if (el.dataset.done) return;
       el.dataset.done = '1';
