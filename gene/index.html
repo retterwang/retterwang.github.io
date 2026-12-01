@@ -288,6 +288,27 @@ body[data-rare="1"] .rare-empty{display:block}
   transition:border-color .2s ease, box-shadow .2s ease;
 }
 .item:hover{border-color:var(--line-strong);box-shadow:var(--shadow)}
+/* 卡片两列网格（窄屏自动回落单列） */
+.item-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.item-grid .item{margin-bottom:0}
+@media(min-width:780px){
+  .item-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .item-grid .item{
+    display:flex;flex-direction:column;
+    padding:22px 20px 18px;
+  }
+  .item-grid .item-head{gap:8px 10px}
+  .item-grid .item-icon{width:38px;height:31px}
+  .item-grid .item-icon svg{width:36px;height:29px}
+  /* 窄卡片里"结果"独占一行、与名称左对齐，形成稳定的左侧阅读轴 */
+  .item-grid .item-result{
+    flex:1 0 100%;margin-left:0;margin-top:2px;
+    padding-left:48px;text-align:left;
+    font-size:15.5px;line-height:1.45;
+  }
+  .item-grid .item-meta{margin-top:14px}
+  .item-grid .toggle{margin-top:auto;align-self:flex-start}
+}
 /* 稀有特性：琥珀金强调 */
 .item.rare{
   border-color:var(--rare-line);
@@ -333,25 +354,36 @@ html[data-theme="dark"] .badge{background:linear-gradient(135deg,#FFD645,#E8B400
 }
 .item-meta b{color:var(--muted);font-weight:400}
 .pctline{
-  margin-top:12px;display:flex;align-items:center;gap:12px;
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;
   font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;
 }
-/* 同标签人群比例：100 点矩阵（waffle） */
-.pct-dots{
-  flex:none;display:grid;
-  grid-template-columns:repeat(20,4px);grid-auto-rows:4px;
-  gap:2px 2px;align-content:center;
-  padding:1px 0;
+.pct-text{color:var(--ink);font-size:13px;font-weight:400}
+.pct-note{margin-left:auto;color:var(--faint);font-size:12px;white-space:nowrap}
+/* 同标签人群比例：一行小人（25 个 = 每个 4%），点亮的头数 = 同标签比例 */
+.ppl-slot{margin-top:9px}
+.ppl{display:block;width:100%;height:auto}
+.ppl .u{
+  color:var(--line-strong);
+  transform-box:fill-box;transform-origin:50% 100%;
 }
-.pct-dots i{
-  width:4px;height:4px;border-radius:50%;
-  background:var(--line-strong);
-  transition:background .35s ease;
+.ppl .u.on{color:var(--bar-me)}
+.item.rare .ppl .u.on{color:var(--rare)}
+@media (prefers-reduced-motion: no-preference){
+  .ppl.anim .u{
+    opacity:0;
+    transition:opacity .34s ease;
+    transition-delay:calc(var(--i) * 16ms);
+  }
+  .ppl.anim.ready .u{opacity:1}
+  /* 只有"和我同标签"的小人轻轻起伏，避免整页都在动 */
+  .ppl.anim.ready .u.on{
+    animation:ppBob 2.9s ease-in-out infinite;
+    animation-delay:calc(var(--i) * -0.21s);
+  }
 }
-.pct-dots i.on{background:var(--bar-me)}
-.item.rare .pct-dots i.on{background:var(--rare)}
-.pct-dots.legend-off{
-  display:inline-block;font-size:11.5px;color:var(--faint);
+@keyframes ppBob{
+  0%,100%{transform:translateY(0) rotate(0deg)}
+  50%{transform:translateY(-2px) rotate(-3deg)}
 }
 /* 中文原文提示 */
 .cn-note{
@@ -774,12 +806,11 @@ footer{
 
 /* ---------- 移动端适配 ---------- */
 @media(max-width:600px){
-  .pctline{flex-wrap:wrap;gap:7px 10px}
-  .pct-dots{grid-template-columns:repeat(20,3px);grid-auto-rows:3px;gap:1.6px;order:3;flex-basis:100%}
-  .pct-dots i{width:3px;height:3px}
+  .pctline{flex-wrap:wrap;gap:3px 10px}
+  .pct-note{margin-left:0;flex:1 0 100%}
   .pctline>span:first-child{flex:1}
   .item{padding:16px 16px}
-  .item-result{margin-left:0;flex-basis:100%;text-align:left;font-size:15.5px}
+  .item-result{margin-left:0;flex-basis:100%;text-align:left;font-size:15.5px;padding-left:48px}
   .dist-row .dl{width:7.2em}
   .hero-stats{gap:18px 28px}
   .anc-portrait,.anc-card,.method-box{padding:16px 16px}
@@ -795,6 +826,19 @@ footer{
 </style>
 </head>
 <body>
+
+<!-- 小人图形定义：身体描边 + 极淡底色，头部实色。
+     三处颜色都用 currentColor，所以给 <use> 设一个 color 就能整体换色 -->
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none">
+  <defs>
+    <g id="ppl">
+      <path d="M9 8 L17.38 25.5 A8.5 3 0 1 1 0.62 25.5 Z"
+            fill="currentColor" fill-opacity=".16"
+            stroke="currentColor" stroke-opacity=".58" stroke-width=".9" stroke-linejoin="round"/>
+      <circle cx="9" cy="8" r="6.3" fill="currentColor"/>
+    </g>
+  </defs>
+</svg>
 
 <!-- 顶栏 -->
 <header class="bar">
@@ -1287,9 +1331,11 @@ function renderGenePage() {
         (d.noSnp ? '<span class="badge soft">' + esc(t('uiPoly')) + '</span>' : (d.snps ? '<span class="badge soft">' + esc(t('uiLoci')) + '</span>' : '')) +
         (d.result ? '<span class="item-result">' + esc(tr(d.result)) + '</span>' : '') +
       '</div>' +
-      (pctLabel ? '<div class="pctline"><span style="white-space:nowrap">' + esc(pctLabel) + '</span>' +
-        (dotPct != null ? '<span class="pct-dots" data-pct="' + Math.max(Math.min(dotPct, 100), 0).toFixed(2) + '" aria-hidden="true"></span>' : '') +
-        (scoreTxt ? '<span style="white-space:nowrap">' + esc(scoreTxt) + '</span>' : '') +
+      (pctLabel ? '<div class="pct-block"><div class="pctline">' +
+          '<span class="pct-text">' + esc(pctLabel) + '</span>' +
+          (scoreTxt ? '<span class="pct-note">' + esc(scoreTxt) + '</span>' : '') +
+        '</div>' +
+        (dotPct != null ? '<div class="ppl-slot" data-pct="' + Math.max(Math.min(dotPct, 100), 0).toFixed(2) + '" aria-hidden="true"></div>' : '') +
       '</div>' : '') +
       (meta.length ? '<div class="item-meta">' + meta.join('') + '</div>' : '') +
       '<div class="toggle"><span>' + esc(t('uiExpand')) + '</span></div>' +
@@ -1302,7 +1348,7 @@ function renderGenePage() {
     sectionsHtml += '<section id="cat-' + c.id + '">' +
       '<div class="sec-head"><span class="no">' + (secIdx < 10 ? '0' + secIdx : secIdx) + '</span><h2>' + esc(t(CAT_NAME[c.id])) + '</h2></div>' +
       '<p class="sec-desc">' + c.items.length + ' · ' + esc(t(CAT_DESC[c.id])) + '</p>' +
-      c.items.map(itemCard).join('') +
+      '<div class="item-grid">' + c.items.map(itemCard).join('') + '</div>' +
     '</section>';
     secIdx++;
   });
@@ -1444,25 +1490,28 @@ function renderGenePage() {
   });
 
   /* ---------- 动画 ---------- */
-  /* 点阵渲染：100 个圆点，点亮的个数 = 同标签比例（四舍五入） */
-  function renderDots(box) {
+  /* 小人渲染：20 个位置（每个 5%），点亮"头"的个数 = 同标签比例 */
+  var PPL_N = 20, PPL_STEP = 23, PPL_W = PPL_N * PPL_STEP - 5;
+  function renderPeople(box) {
     if (!box || box.dataset.done) return;
     box.dataset.done = '1';
-    var pct = parseFloat(box.dataset.pct) || 0;
-    var n = Math.max(0, Math.min(100, Math.round(pct)));
-    var frag = document.createDocumentFragment();
-    for (var i = 0; i < 100; i++) {
-      var d = document.createElement('i');
-      if (i < n) {
-        d.className = 'on';
-        d.style.transitionDelay = (i * 7) + 'ms';
-      }
-      frag.appendChild(d);
+    var pct = Math.max(0, Math.min(100, parseFloat(box.dataset.pct) || 0));
+    var n = Math.round(pct / 100 * PPL_N);
+    var html = '<svg class="ppl anim" viewBox="0 -4 ' + PPL_W + ' 38" preserveAspectRatio="xMinYMid meet" aria-hidden="true">';
+    for (var i = 0; i < PPL_N; i++) {
+      html += '<use href="#ppl" class="u' + (i < n ? ' on' : '') +
+        '" x="' + (i * PPL_STEP) + '" y="0" style="--i:' + i + '"></use>';
     }
-    box.appendChild(frag);
+    box.innerHTML = html + '</svg>';
+    var svg = box.firstElementChild;
+    if (!svg) return;
+    /* 两帧后再亮起，保证 transition 生效 */
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { svg.classList.add('ready'); });
+    });
   }
   function animateBars(scope) {
-    (scope || document).querySelectorAll('.pct-dots').forEach(renderDots);
+    (scope || document).querySelectorAll('.ppl-slot').forEach(renderPeople);
     (scope || document).querySelectorAll('.dist-row i,.cbar i').forEach(function (el) {
       if (el.dataset.done) return;
       el.dataset.done = '1';
