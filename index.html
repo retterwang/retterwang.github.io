@@ -285,16 +285,13 @@ a.link:hover{color:var(--accent);text-decoration-color:var(--accent);}
   font-family:'Yu Mincho','YuMincho','Hiragino Mincho ProN','Noto Serif JP','Songti SC',serif;
 }
 
-/* 拉丁语系标签更长，桌面端把宽度让给描述列（移动端布局不受影响）。
-   名称列定宽 150px：abetterplace2.live 是不可断的长串，窄了会压到描述列。 */
+/* 拉丁语系标签更长、名称更宽（abetterplace2.live 是不可断长串），桌面端左列放宽 */
 @media (min-width:601px){
   :root[data-lang]:not([data-lang="zh-CN"]):not([data-lang="zh-Hant"]) .work-item{
-    grid-template-columns:175px minmax(0,1fr) auto;
+    grid-template-columns:250px minmax(0,1fr);
   }
   :root[data-lang]:not([data-lang="zh-CN"]):not([data-lang="zh-Hant"]) .work-item .tag{
-    max-width:110px;
     white-space:normal;
-    text-align:right;
     line-height:1.45;
   }
 }
@@ -411,33 +408,43 @@ section{scroll-margin-top:24px;}
 .work-list{list-style:none;margin:0;padding:0;}
 .work-item{
   display:grid;
-  grid-template-columns:minmax(0,1.6fr) minmax(0,1.7fr) auto;
-  column-gap:clamp(14px,3vw,30px);
+  /* 双列定宽：左列名称+标签（跨行严格对齐），右列内容流 */
+  grid-template-columns:220px minmax(0,1fr);
+  column-gap:clamp(16px,3vw,36px);
   row-gap:0;
-  align-items:baseline;
-  padding:24px 4px;
+  padding:26px 4px;
   border-bottom:1px solid var(--line);
   position:relative;
   isolation:isolate;
   transition:color .25s ease;
 }
 .work-item:first-child{border-top:1px solid var(--line);}
+/* 左列：名称在上、标签紧跟其下，两行都贴左缘基线 */
+.work-head{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:8px;
+}
 .work-item .name{
   font-family:var(--serif);
   font-size:1.16rem;
   font-weight:600;
   line-height:1.4;
 }
-.work-item .desc{
-  font-size:.94rem;
-  color:var(--muted);
-  line-height:1.65;
-}
 .work-item .tag{
   font-size:.82rem;
   color:var(--faint);
   white-space:nowrap;
   letter-spacing:.02em;
+}
+/* 右列：描述与链接/扩展区组成内容流，全部左缘对齐 */
+.work-body{min-width:0;}
+.work-item .desc{
+  display:block;
+  font-size:.94rem;
+  color:var(--muted);
+  line-height:1.7;
 }
 /* 悬停：底色与强调条全部由伪元素绘制，不改变任何盒模型尺寸，
    因此文字不会重排（旧实现改 padding 会压缩栅格列宽，导致折行变化）。 */
@@ -475,8 +482,7 @@ section{scroll-margin-top:24px;}
 
 /* ---- 作品条目扩展区（站点集群 · 小程序码） ---- */
 .work-extra{
-  grid-column:1 / -1;
-  padding:16px 0 8px calc(56px + clamp(14px,3vw,30px));
+  padding:16px 0 8px;
 }
 .extra-label{
   font-size:.8rem;
@@ -487,11 +493,10 @@ section{scroll-margin-top:24px;}
 
 /* 项目内链接：图标 + 名称，悬停浮出箭头 */
 .work-links{
-  grid-column:1 / -1;
   display:flex;
   flex-wrap:wrap;
   gap:8px;
-  padding:12px 0 2px calc(56px + clamp(14px,3vw,30px));
+  padding:14px 0 2px;
 }
 .site-link{
   display:inline-flex;
@@ -657,19 +662,13 @@ section{scroll-margin-top:24px;}
   body{font-size:16px;}
   .work-item{
     grid-template-columns:1fr;
-    grid-template-areas:
-      "name"
-      "desc"
-      "tag";
-    row-gap:6px;
+    row-gap:10px;
     padding:20px 2px;
   }
-  .work-item .name{grid-area:name;}
-  .work-item .desc{grid-area:desc;}
-  .work-item .tag{grid-area:tag;}
+  .work-links{padding-top:12px;}
   .work-item::before{top:22px;}
-  .work-links{padding-left:0;}
-  .work-extra{padding-left:0;padding-top:12px;padding-bottom:4px;}
+  .work-links{padding-top:12px;}
+  .work-extra{padding-top:12px;padding-bottom:4px;}
   .miniapp{flex-direction:column;align-items:flex-start;gap:14px;}
   .miniapp-qr{width:128px;}
   .tl-item{grid-template-columns:96px 20px 1fr;}
@@ -738,9 +737,8 @@ section{scroll-margin-top:24px;}
     </div>
         <ul class="work-list">
       <li class="work-item">
-        <span class="name" data-t="p1n">Saudade 往时</span>
-        <span class="desc" data-t="p1d">把相册摊开成一天：按钟点回看往年同一时刻拍下的照片，同一分钟的多张叠成一摞相纸；含桌面小组件，照片全程本机处理，无广告无账号。已在 App Store 上架，买断制无内购。</span>
-        <span class="tag" data-t="p1t">独立开发 · iOS</span>
+        <div class="work-head"><span class="name" data-t="p1n">Saudade 往时</span><span class="tag" data-t="p1t">独立开发 · iOS</span></div>
+<div class="work-body"><span class="desc" data-t="p1d">把相册摊开成一天：按钟点回看往年同一时刻拍下的照片，同一分钟的多张叠成一摞相纸；含桌面小组件，照片全程本机处理，无广告无账号。已在 App Store 上架，买断制无内购。</span>
         <div class="work-links">
           <a class="site-link" href="https://apps.apple.com/cn/app/saudade-%E5%BE%80%E6%97%B6/id6827383744" target="_blank" rel="noopener" title="App Store 下载 Saudade">
             <svg class="site-icon" viewBox="0 0 384 512" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
@@ -753,11 +751,11 @@ section{scroll-margin-top:24px;}
             <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
           </a>
         </div>
-      </li>
+      
+        </div></li>
       <li class="work-item">
-        <span class="name" data-t="p2n">Switch游戏周报</span>
-        <span class="desc" data-t="p2d">每周一出版的 Switch 新作与热销档案，每期含中文简介、官方截图与 Metacritic 口碑，支持邮件订阅，已归档 4 期。</span>
-        <span class="tag" data-t="p2t">独立开发 · 周报</span>
+        <div class="work-head"><span class="name" data-t="p2n">Switch游戏周报</span><span class="tag" data-t="p2t">独立开发 · 周报</span></div>
+<div class="work-body"><span class="desc" data-t="p2d">每周一出版的 Switch 新作与热销档案，每期含中文简介、官方截图与 Metacritic 口碑，支持邮件订阅，已归档 4 期。</span>
         <div class="work-links">
           <a class="site-link" href="https://swikly.abetterplace2.live" target="_blank" rel="noopener" title="swikly.abetterplace2.live">
             <img class="site-icon" src="siteicons/swikly.svg" alt="" width="16" height="16" loading="lazy" decoding="async">
@@ -765,11 +763,11 @@ section{scroll-margin-top:24px;}
             <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
           </a>
         </div>
-      </li>
+      
+        </div></li>
       <li class="work-item">
-        <span class="name" data-t="p3n">CAMCOP 相机对比工具</span>
-        <span class="desc" data-t="p3d">收录 1,144 台相机的五视角结构化数据集，支持多机同屏对比、叠加与并排视图；微信小程序同步上线，扫码即可打开。</span>
-        <span class="tag" data-t="p3t">独立开发 · 小程序</span>
+        <div class="work-head"><span class="name" data-t="p3n">CAMCOP 相机对比工具</span><span class="tag" data-t="p3t">独立开发 · 小程序</span></div>
+<div class="work-body"><span class="desc" data-t="p3d">收录 1,144 台相机的五视角结构化数据集，支持多机同屏对比、叠加与并排视图；微信小程序同步上线，扫码即可打开。</span>
         <div class="work-links">
           <a class="site-link" href="https://camcop.abetterplace2.live" target="_blank" rel="noopener" title="camcop.abetterplace2.live">
             <img class="site-icon" src="siteicons/camera.png" alt="" width="16" height="16" loading="lazy" decoding="async">
@@ -788,11 +786,11 @@ section{scroll-margin-top:24px;}
             </div>
           </div>
         </div>
-      </li>
+      
+        </div></li>
       <li class="work-item">
-        <span class="name" data-t="p4n">abetterplace2.live</span>
-        <span class="desc" data-t="p4d">个人网站集群，四个子站同源同栈：摄影作品集、Metro 磁贴画廊、马拉松赛历与 PEDAL 速度模拟器，连同相机对比工具、Switch游戏周报与 Saudade 落地页，全部跑在 OSS + CDN 上，含全球节点加速与证书自动续期。</span>
-        <span class="tag" data-t="p4t">独立开发 · Web</span>
+        <div class="work-head"><span class="name" data-t="p4n">abetterplace2.live</span><span class="tag" data-t="p4t">独立开发 · Web</span></div>
+<div class="work-body"><span class="desc" data-t="p4d">个人网站集群，四个子站同源同栈：摄影作品集、Metro 磁贴画廊、马拉松赛历与 PEDAL 速度模拟器，连同相机对比工具、Switch游戏周报与 Saudade 落地页，全部跑在 OSS + CDN 上，含全球节点加速与证书自动续期。</span>
         <div class="work-links">
           <a class="site-link" href="https://abetterplace2.live" target="_blank" rel="noopener" title="abetterplace2.live">
             <img class="site-icon" src="siteicons/gallery.png" alt="" width="16" height="16" loading="lazy" decoding="async">
@@ -815,11 +813,11 @@ section{scroll-margin-top:24px;}
             <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
           </a>
         </div>
-      </li>
+      
+        </div></li>
       <li class="work-item">
-        <span class="name" data-t="p6n">Qstate 性能悬浮窗</span>
-        <span class="desc" data-t="p6d">Windows 桌面性能监控悬浮窗：QQ 式贴边隐藏，鼠标靠近滑出。CPU / 内存 / 网络 / GPU / 磁盘 / 电池 / Wi-Fi / USB / 系统九张指标卡实时读数，悬停展开详情。免费、无广告、无需管理员权限，稳态 CPU 占用低于 0.5%。已在 Microsoft Store 上架。</span>
-        <span class="tag" data-t="p6t">独立开发 · Windows</span>
+        <div class="work-head"><span class="name" data-t="p6n">Qstate 性能悬浮窗</span><span class="tag" data-t="p6t">独立开发 · Windows</span></div>
+<div class="work-body"><span class="desc" data-t="p6d">Windows 桌面性能监控悬浮窗：QQ 式贴边隐藏，鼠标靠近滑出。CPU / 内存 / 网络 / GPU / 磁盘 / 电池 / Wi-Fi / USB / 系统九张指标卡实时读数，悬停展开详情。免费、无广告、无需管理员权限，稳态 CPU 占用低于 0.5%。已在 Microsoft Store 上架。</span>
         <div class="work-links">
           <a class="site-link" href="https://apps.microsoft.com/detail/9N57SDKC20MK?hl=zh-cn&amp;gl=CN" target="_blank" rel="noopener" title="Microsoft Store 下载 Qstate">
             <svg class="site-icon" viewBox="0 0 448 512" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M0 32h214.6v214.6H0V32zm233.4 0H448v214.6H233.4V32zM0 265.4h214.6V480H0V265.4zm233.4 0H448V480H233.4V265.4z"/></svg>
@@ -832,11 +830,11 @@ section{scroll-margin-top:24px;}
             <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
           </a>
         </div>
-      </li>
+      
+        </div></li>
       <li class="work-item">
-        <span class="name" data-t="p5n">个人博客</span>
-        <span class="desc" data-t="p5d">数据、工具与独立开发中的思考记录，按主题归档，Markdown 写作，支持 RSS 订阅。</span>
-        <span class="tag" data-t="p5t">独立开发 · Web</span>
+        <div class="work-head"><span class="name" data-t="p5n">个人博客</span><span class="tag" data-t="p5t">独立开发 · Web</span></div>
+<div class="work-body"><span class="desc" data-t="p5d">数据、工具与独立开发中的思考记录，按主题归档，Markdown 写作，支持 RSS 订阅。</span>
         <div class="work-links">
           <a class="site-link" href="https://retter.wang/blog/" target="_blank" rel="noopener" title="retter.wang/blog">
             <span class="u">retter.wang/blog</span>
@@ -847,7 +845,8 @@ section{scroll-margin-top:24px;}
             <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
           </a>
         </div>
-      </li>
+      
+        </div></li>
     </ul>
   </section>
 
