@@ -289,7 +289,7 @@ a.link:hover{color:var(--accent);text-decoration-color:var(--accent);}
    名称列定宽 150px：abetterplace2.live 是不可断的长串，窄了会压到描述列。 */
 @media (min-width:601px){
   :root[data-lang]:not([data-lang="zh-CN"]):not([data-lang="zh-Hant"]) .work-item{
-    grid-template-columns:56px 175px minmax(0,1fr) auto;
+    grid-template-columns:175px minmax(0,1fr) auto;
   }
   :root[data-lang]:not([data-lang="zh-CN"]):not([data-lang="zh-Hant"]) .work-item .tag{
     max-width:110px;
@@ -411,7 +411,7 @@ section{scroll-margin-top:24px;}
 .work-list{list-style:none;margin:0;padding:0;}
 .work-item{
   display:grid;
-  grid-template-columns:56px minmax(0,1.6fr) minmax(0,1.7fr) auto;
+  grid-template-columns:minmax(0,1.6fr) minmax(0,1.7fr) auto;
   column-gap:clamp(14px,3vw,30px);
   row-gap:0;
   align-items:baseline;
@@ -422,12 +422,6 @@ section{scroll-margin-top:24px;}
   transition:color .25s ease;
 }
 .work-item:first-child{border-top:1px solid var(--line);}
-.work-item .year{
-  font-size:.86rem;
-  color:var(--faint);
-  font-variant-numeric:tabular-nums;
-  letter-spacing:.02em;
-}
 .work-item .name{
   font-family:var(--serif);
   font-size:1.16rem;
@@ -477,7 +471,6 @@ section{scroll-margin-top:24px;}
   .work-item:hover::after{opacity:1;}
   .work-item:hover::before{opacity:1;transform:scaleY(1);}
   .work-item:hover .name{color:var(--accent);}
-  .work-item:hover .year{color:var(--accent);}
 }
 
 /* ---- 作品条目扩展区（站点集群 · 小程序码） ---- */
@@ -663,15 +656,14 @@ section{scroll-margin-top:24px;}
 @media (max-width:600px){
   body{font-size:16px;}
   .work-item{
-    grid-template-columns:44px 1fr;
+    grid-template-columns:1fr;
     grid-template-areas:
-      "year name"
-      "year desc"
-      "year tag";
+      "name"
+      "desc"
+      "tag";
     row-gap:6px;
     padding:20px 2px;
   }
-  .work-item .year{grid-area:year;}
   .work-item .name{grid-area:name;}
   .work-item .desc{grid-area:desc;}
   .work-item .tag{grid-area:tag;}
@@ -746,7 +738,6 @@ section{scroll-margin-top:24px;}
     </div>
         <ul class="work-list">
       <li class="work-item">
-        <span class="year">2026</span>
         <span class="name" data-t="p1n">Saudade 往时</span>
         <span class="desc" data-t="p1d">把相册摊开成一天：按钟点回看往年同一时刻拍下的照片，同一分钟的多张叠成一摞相纸；含桌面小组件，照片全程本机处理，无广告无账号。已在 App Store 上架，买断制无内购。</span>
         <span class="tag" data-t="p1t">独立开发 · iOS</span>
@@ -764,7 +755,6 @@ section{scroll-margin-top:24px;}
         </div>
       </li>
       <li class="work-item">
-        <span class="year">2026</span>
         <span class="name" data-t="p2n">Switch游戏周报</span>
         <span class="desc" data-t="p2d">每周一出版的 Switch 新作与热销档案，每期含中文简介、官方截图与 Metacritic 口碑，支持邮件订阅，已归档 4 期。</span>
         <span class="tag" data-t="p2t">独立开发 · 周报</span>
@@ -777,7 +767,6 @@ section{scroll-margin-top:24px;}
         </div>
       </li>
       <li class="work-item">
-        <span class="year">2026</span>
         <span class="name" data-t="p3n">CAMCOP 相机对比工具</span>
         <span class="desc" data-t="p3d">收录 1,144 台相机的五视角结构化数据集，支持多机同屏对比、叠加与并排视图；微信小程序同步上线，扫码即可打开。</span>
         <span class="tag" data-t="p3t">独立开发 · 小程序</span>
@@ -801,7 +790,6 @@ section{scroll-margin-top:24px;}
         </div>
       </li>
       <li class="work-item">
-        <span class="year">2026</span>
         <span class="name" data-t="p4n">abetterplace2.live</span>
         <span class="desc" data-t="p4d">个人网站集群，四个子站同源同栈：摄影作品集、Metro 磁贴画廊、马拉松赛历与 PEDAL 速度模拟器，连同相机对比工具、Switch游戏周报与 Saudade 落地页，全部跑在 OSS + CDN 上，含全球节点加速与证书自动续期。</span>
         <span class="tag" data-t="p4t">独立开发 · Web</span>
@@ -829,7 +817,6 @@ section{scroll-margin-top:24px;}
         </div>
       </li>
       <li class="work-item">
-        <span class="year">2026</span>
         <span class="name" data-t="p6n">Qstate 性能悬浮窗</span>
         <span class="desc" data-t="p6d">Windows 桌面性能监控悬浮窗：QQ 式贴边隐藏，鼠标靠近滑出。CPU / 内存 / 网络 / GPU / 磁盘 / 电池 / Wi-Fi / USB / 系统九张指标卡实时读数，悬停展开详情。免费、无广告、无需管理员权限，稳态 CPU 占用低于 0.5%。已在 Microsoft Store 上架。</span>
         <span class="tag" data-t="p6t">独立开发 · Windows</span>
@@ -847,7 +834,6 @@ section{scroll-margin-top:24px;}
         </div>
       </li>
       <li class="work-item">
-        <span class="year">2026</span>
         <span class="name" data-t="p5n">个人博客</span>
         <span class="desc" data-t="p5d">数据、工具与独立开发中的思考记录，按主题归档，Markdown 写作，支持 RSS 订阅。</span>
         <span class="tag" data-t="p5t">独立开发 · Web</span>
